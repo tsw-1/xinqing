@@ -308,7 +308,7 @@
     organization: "PHQ Screeners（Pfizer 支持维护）",
     officialUrl: "https://www.phqscreeners.com/",
     licenseNote:
-      "PHQ Screeners 官网说明：PHQ 与 GAD-7 筛查量表及翻译版本可下载，复制、翻译、展示或分发无需另行许可，具体条款以官网为准。本站中文题目由官方繁体中文版转换为简体字；正式临床或科研用途请确认对应的语言版本与常模。"
+      "PHQ Screeners 官网说明：PHQ 与 GAD-7 量表及翻译版本可下载、复制、翻译、展示或分发，无需另行许可（以官网为准）。正式临床或科研用途请确认版本与常模。"
   };
 
   const phqChineseSource = {

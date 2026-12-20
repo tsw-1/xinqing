@@ -4446,6 +4446,265 @@ a:hover .arrow-text .icon {
   line-height: 1.8;
 }
 
+/* ---------- Simpler home, scale cards and self-assessment ---------- */
+
+.btn--small {
+  gap: 6px;
+  padding: 10px 16px;
+  font-size: 12.5px;
+}
+
+.btn--small .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.scale-card-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 26px 28px 24px;
+}
+
+.scale-card h3 a {
+  color: inherit;
+  transition: color 0.25s ease;
+}
+
+.scale-card h3 a:hover {
+  color: var(--forest-soft);
+}
+
+.scale-card-kind {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.scale-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 2px;
+}
+
+.scale-detail-link {
+  padding-bottom: 2px;
+  font-size: 12.5px;
+}
+
+.home-assess-section {
+  padding-top: clamp(58px, 6.5vw, 86px);
+  padding-bottom: clamp(56px, 6.5vw, 84px);
+}
+
+.home-assess-section .section-head {
+  margin-bottom: 28px;
+}
+
+.home-assess-section .section-side-text {
+  max-width: 25em;
+}
+
+.home-about-section {
+  padding-top: 0;
+  padding-bottom: clamp(64px, 7vw, 92px);
+}
+
+.home-about-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 5vw, 64px);
+  align-items: start;
+  padding-top: 34px;
+  border-top: 1px solid var(--line);
+}
+
+.home-about-lead h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(27px, 3vw, 38px);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.home-about-copy p {
+  max-width: 38em;
+  margin-bottom: 18px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.95;
+}
+
+.home-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.assess-hero {
+  padding-top: 30px;
+  padding-bottom: clamp(24px, 3.5vw, 40px);
+}
+
+.assess-hero .crumbs {
+  margin-bottom: 26px;
+}
+
+.assess-hero-copy {
+  max-width: 820px;
+}
+
+.assess-hero-copy h1 {
+  margin-bottom: 12px;
+}
+
+.assess-privacy-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.assess-privacy-line .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--forest-soft);
+}
+
+.assess-container {
+  max-width: 920px;
+}
+
+.assess-section {
+  padding-top: 6px;
+  padding-bottom: clamp(64px, 8vw, 92px);
+}
+
+.question-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid rgba(29, 56, 45, 0.1);
+  border-radius: 26px;
+  background: var(--paper-strong);
+}
+
+.question-card {
+  padding: 24px 28px;
+  border: 0;
+  border-bottom: 1px solid rgba(29, 56, 45, 0.09);
+  border-radius: 0;
+  background: transparent;
+}
+
+.question-card:last-child {
+  border-bottom: 0;
+}
+
+.question-card:focus-within {
+  border-color: transparent;
+  background: #fffef9;
+  box-shadow: none;
+}
+
+.question-card.is-missing {
+  border-color: transparent;
+  background: #fff6ef;
+  box-shadow: inset 4px 0 0 #b45f43;
+}
+
+.assess-footnote {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 12px;
+}
+
+.assess-footnote .text-link {
+  margin-left: auto;
+  padding-bottom: 2px;
+  font-size: 12px;
+}
+
+.result-note,
+.result-privacy-note {
+  font-style: normal;
+}
+
+.scale-detail-single {
+  max-width: 880px;
+  padding-bottom: clamp(64px, 7vw, 92px);
+}
+
+.start-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 24px;
+  margin-bottom: 34px;
+  padding: 20px 24px;
+  border: 1px solid rgba(48, 84, 64, 0.1);
+  border-radius: 20px;
+  background: #eaf1e6;
+}
+
+.start-strip strong {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.start-strip p {
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.start-strip .btn {
+  flex: none;
+}
+
+.scale-boundary {
+  margin-top: 14px;
+  padding-left: 14px;
+  border-left: 2px solid var(--peach-strong);
+  font-weight: 500;
+}
+
+.source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin-top: 14px;
+}
+
+.source-links .text-link {
+  margin-top: 0;
+  font-size: 12.5px;
+}
+
+.scale-detail-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.scale-detail-footer .text-link {
+  font-size: 12.5px;
+}
+
 /* =========================================================
    Responsive
    ========================================================= */
@@ -5673,6 +5932,99 @@ a:hover .arrow-text .icon {
 
   .footer-grid {
     gap: 30px 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  .home-about-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .start-strip {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .home-assess-section {
+    padding-top: 48px;
+    padding-bottom: 44px;
+  }
+
+  .home-about-section {
+    padding-bottom: 60px;
+  }
+
+  .home-about-strip {
+    padding-top: 26px;
+  }
+
+  .home-about-copy p {
+    font-size: 14px;
+  }
+
+  .assess-hero {
+    padding-top: 24px;
+    padding-bottom: 26px;
+  }
+
+  .assess-hero .crumbs {
+    margin-bottom: 22px;
+  }
+
+  .assess-hero-copy h1 {
+    font-size: 34px;
+  }
+
+  .assess-privacy-line {
+    align-items: flex-start;
+    font-size: 12px;
+  }
+
+  .assess-section {
+    padding-top: 2px;
+    padding-bottom: 60px;
+  }
+
+  .question-list {
+    border-radius: 22px;
+  }
+
+  .question-card {
+    padding: 20px 16px;
+    border-radius: 0;
+  }
+
+  .assess-footnote .text-link {
+    margin-left: 0;
+  }
+
+  .start-strip {
+    padding: 18px;
+  }
+
+  .start-strip .btn {
+    width: 100%;
+  }
+
+  .scale-detail-single {
+    padding-bottom: 60px;
+  }
+
+  .scale-detail-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .scale-card-inner {
+    padding: 22px 20px 20px;
+  }
+
+  .home-about-lead h2 {
+    font-size: 28px;
   }
 }
 

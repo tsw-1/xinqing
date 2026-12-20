@@ -136,12 +136,12 @@
   function scaleCard(scale) {
     return (
       '<article class="scale-card scale-card--' + scale.tone + '">' +
-        '<a class="scale-card-link" href="#/scales/' + esc(scale.slug) + '">' +
+        '<div class="scale-card-inner">' +
           '<div class="scale-card-head">' +
             '<span class="code-tag code-tag--' + scale.tone + '">' + esc(scale.code) + '</span>' +
-            '<span class="scale-card-arrow">' + icon("arrowUpRight") + '</span>' +
+            '<span class="scale-card-kind">' + esc(scale.kind) + '</span>' +
           '</div>' +
-          '<h3>' + esc(scale.name) + '</h3>' +
+          '<h3><a href="#/scales/' + esc(scale.slug) + '">' + esc(scale.name) + '</a></h3>' +
           '<p class="scale-fullname">' + esc(scale.fullName) + '</p>' +
           '<p class="scale-summary">' + esc(scale.summary) + '</p>' +
           '<ul class="scale-meta" aria-label="量表基本信息">' +
@@ -149,22 +149,12 @@
             '<li>' + icon("clock") + '<span>' + esc(scale.time) + '</span></li>' +
             '<li>' + icon("calendar") + '<span>' + esc(scale.recall) + '</span></li>' +
           '</ul>' +
-          '<span class="arrow-text scale-card-cta">查看说明并开始自评 ' + icon("arrowRight") + '</span>' +
-        '</a>' +
+          '<div class="scale-card-actions">' +
+            '<a class="btn btn--primary btn--small" href="#/assess/' + esc(scale.slug) + '">开始自评 ' + icon("arrowRight") + '</a>' +
+            '<a class="text-link scale-detail-link" href="#/scales/' + esc(scale.slug) + '">查看说明</a>' +
+          '</div>' +
+        '</div>' +
       '</article>'
-    );
-  }
-
-  function scaleMini(scale) {
-    return (
-      '<a class="scale-mini scale-mini--' + scale.tone + '" href="#/scales/' + esc(scale.slug) + '">' +
-        '<span class="scale-mini-top">' +
-          '<span class="code-tag code-tag--dark">' + esc(scale.code) + '</span>' +
-          icon("arrowUpRight") +
-        '</span>' +
-        '<h3>' + esc(scale.name) + '</h3>' +
-        '<p>' + scale.items + ' 个条目 · ' + esc(scale.time) + '</p>' +
-      '</a>'
     );
   }
 
@@ -245,7 +235,7 @@
             '<p class="hero-desc">用听得懂的语言，分享有依据的心身健康知识；常用心理自评量表可以在线匿名自评，答案不上传、不保存。</p>' +
             '<div class="hero-actions">' +
               '<a class="btn btn--primary" href="#/articles">阅读科普文章' + icon("arrowRight") + '</a>' +
-              '<a class="btn btn--ghost" href="#/scales">' + icon("clipboardList") + '浏览标准问卷</a>' +
+              '<a class="btn btn--ghost" href="#/scales">' + icon("clipboardList") + '开始匿名自评</a>' +
             '</div>' +
             '<ul class="hero-trust" aria-label="平台特点">' +
               '<li>' + icon("check") + '公益科普</li>' +
@@ -263,90 +253,38 @@
         '</div>' +
       '</section>' +
 
-      '<section class="section quick-section" aria-labelledby="explore-title">' +
-        '<div class="container">' +
-          '<div class="section-head">' +
-            '<div><p class="kicker">从这里开始</p><h2 id="explore-title">想先了解什么？</h2></div>' +
-            '<p class="section-side-text">不必按顺序来。选一个此刻最想靠近的入口就好。</p>' +
-          '</div>' +
-          '<div class="quick-grid">' +
-            '<a class="quick-card quick-card--book" href="#/articles">' +
-              '<div class="quick-card-top"><span class="quick-index">01</span><span class="quick-icon">' + icon("bookOpen") + '</span></div>' +
-              '<h3>读一点科普</h3>' +
-              '<p>把情绪、睡眠和压力，讲得清楚一点。</p>' +
-              '<span class="quick-foot">' + ARTICLES.length + ' 篇科普 <span class="circle-arrow">' + icon("arrowRight") + '</span></span>' +
-            '</a>' +
-            '<a class="quick-card quick-card--scales" href="#/scales">' +
-              '<div class="quick-card-top"><span class="quick-index">02</span><span class="quick-icon">' + icon("clipboardList") + '</span></div>' +
-              '<h3>认识常用量表</h3>' +
-              '<p>' + SCALES.length + ' 个常用心理自评工具：先读说明，也可以匿名在线自评。</p>' +
-              '<span class="quick-foot">标准问卷目录 <span class="circle-arrow">' + icon("arrowRight") + '</span></span>' +
-            '</a>' +
-            '<a class="quick-card quick-card--help" href="#/help">' +
-              '<div class="quick-card-top"><span class="quick-index">03</span><span class="quick-icon">' + icon("lifeBuoy") + '</span></div>' +
-              '<h3>找到支持</h3>' +
-              '<p>当你或身边的人需要帮助时，先找到合适的求助入口。</p>' +
-              '<span class="quick-foot">查看求助资源 <span class="circle-arrow">' + icon("arrowRight") + '</span></span>' +
-            '</a>' +
-          '</div>' +
-        '</div>' +
-      '</section>' +
-
       '<section class="section band-paper">' +
         '<div class="container">' +
           '<div class="section-head">' +
-            '<div><p class="kicker">最新科普</p><h2>从一篇刚刚好的文章开始</h2></div>' +
+            '<div><p class="kicker">科普文章</p><h2>最近的文章</h2></div>' +
             '<a class="text-link" href="#/articles">全部文章 ' + icon("arrowRight") + '</a>' +
           '</div>' +
           '<div class="article-grid">' + latest.map(articleCard).join("") + '</div>' +
         '</div>' +
       '</section>' +
 
-      '<section class="section scale-section">' +
+      '<section class="section home-assess-section" aria-labelledby="home-assess-title">' +
         '<div class="container">' +
-          '<div class="scale-panel">' +
-            '<div class="scale-panel-copy">' +
-              '<p class="kicker kicker--light">标准问卷</p>' +
-              '<h2>先了解，<br>再决定下一步。</h2>' +
-              '<p>我们整理了几个常用的心理自评筛查工具。它们可以帮助你更具体地描述最近的状态，但不是诊断，也不是给自己贴标签。</p>' +
-              '<p class="panel-availability">' + icon("shield") + '已开放匿名在线自评：答案不上传、不保存，结果仅供参考</p>' +
-              '<a class="btn btn--cream" href="#/scales">选择量表开始自评 ' + icon("arrowRight") + '</a>' +
-            '</div>' +
-            '<div class="scale-mini-grid">' + SCALES.map(scaleMini).join("") + '</div>' +
+          '<div class="section-head">' +
+            '<div><p class="kicker">匿名自评</p><h2 id="home-assess-title">花几分钟，了解此刻的状态</h2></div>' +
+            '<p class="section-side-text">4 个常用量表，约 1–3 分钟。答案不上传、不保存，只显示本次结果。</p>' +
           '</div>' +
+          '<div class="scale-grid">' + SCALES.map(scaleCard).join("") + '</div>' +
         '</div>' +
       '</section>' +
 
-      '<section class="section about-preview-section">' +
-        '<div class="container">' +
-          '<div class="about-card">' +
-            '<div class="about-visual">' +
-              '<span class="about-visual-kicker">A GENTLE BELIEF</span>' +
-              '<p>“了解自己，<br>是照顾自己的开始。”</p>' +
-              '<div class="about-visual-sign">心晴 · 小兰姐团队</div>' +
-              '<span class="about-visual-leaf">' + icon("leaf") + '</span>' +
-            '</div>' +
-            '<div class="about-copy">' +
-              '<p class="kicker">关于心晴</p>' +
-              '<h2>把专业的知识，<br>用温暖的方式讲清楚。</h2>' +
-              '<p>心晴由小兰姐发起，团队挂靠于非营利机构。我们希望通过科普文章和常用量表的整理，让心身健康知识更容易被理解，也更容易被用上。</p>' +
-              '<p>我们不替你做诊断，也不承诺“治愈”。只希望在你想要了解自己的时候，提供一份可靠、温和的陪伴。</p>' +
+      '<section class="section home-about-section">' +
+        '<div class="container home-about-strip">' +
+          '<div class="home-about-lead">' +
+            '<p class="kicker">关于心晴</p>' +
+            '<h2>把专业的知识，<br>用温暖的方式讲清楚。</h2>' +
+          '</div>' +
+          '<div class="home-about-copy">' +
+            '<p>心晴由小兰姐发起，团队挂靠于非营利机构。我们不替你做诊断，只希望在你了解自己的时候，提供一份可靠、温和的陪伴。</p>' +
+            '<div class="home-about-links">' +
               '<a class="text-link" href="#/about">认识我们 ' + icon("arrowRight") + '</a>' +
+              '<a class="text-link" href="#/help">需要帮助 ' + icon("arrowRight") + '</a>' +
             '</div>' +
-          '</div>' +
-        '</div>' +
-      '</section>' +
-
-      '<section class="section help-strip-section">' +
-        '<div class="container">' +
-          '<div class="help-strip">' +
-            '<div class="help-strip-icon">' + icon("lifeBuoy") + '</div>' +
-            '<div class="help-strip-copy">' +
-              '<p class="kicker">需要支持时</p>' +
-              '<h2>不必一个人扛着。</h2>' +
-              '<p>如果你或身边的人正处在痛苦中，可以从这里找到即时求助渠道。</p>' +
-            '</div>' +
-            '<a class="btn btn--primary" href="#/help">查看求助资源 ' + icon("arrowRight") + '</a>' +
           '</div>' +
         '</div>' +
       '</section>'
@@ -441,22 +379,13 @@
         '<div class="container">' +
           breadcrumbs([{ label: "首页", href: "#/" }, { label: "标准问卷" }]) +
           '<p class="kicker">标准问卷</p>' +
-          '<h1>认识常用的<br>心理自评量表。</h1>' +
-          '<p class="page-lead">它们是帮助了解自己状态的工具，不是考试，也不是诊断。先知道一个量表能做什么、不能做什么，比急着给自己一个结论更重要。</p>' +
+          '<h1>心理自评量表</h1>' +
+          '<p class="page-lead">4 个常用量表。按过去两周的真实感受作答；答案不上传、不保存。结果仅供参考，不构成诊断。</p>' +
         '</div>' +
       '</section>' +
       '<section class="section section--listing">' +
         '<div class="container">' +
-          '<div class="notice-card">' +
-            '<span class="notice-card-icon">' + icon("shield") + '</span>' +
-            '<div><h2>匿名在线自评已开放：答案不上传、不保存</h2><p>这 4 个量表可以在线作答，提交后只在当前页面即时计算并展示本次结果。请按过去两周的真实感受回答；答案和分数不会被上传或保存，刷新、关闭或离开页面后即消失。结果仅供筛查参考，不构成诊断。</p></div>' +
-          '</div>' +
           '<div class="scale-grid">' + SCALES.map(scaleCard).join("") + '</div>' +
-          '<div class="scale-bottom-note">' +
-            '<span class="scale-bottom-icon">' + icon("heart") + '</span>' +
-            '<div><h2>分数不能定义你。</h2><p>如果读完这些介绍，你对自己的状态有些担心，不必急着给自己下结论。可以先读一读科普，或者在需要时联系医生、心理专业人士；如果你正处于危险中，请直接查看求助资源。</p></div>' +
-            '<a class="btn btn--ghost" href="#/help">查看求助资源 ' + icon("arrowRight") + '</a>' +
-          '</div>' +
         '</div>' +
       '</section>'
     );
@@ -573,7 +502,7 @@
         '<div>' +
           '<p class="kicker">请优先照顾自己的安全</p>' +
           '<h2 id="risk-title" tabindex="-1">你刚才的回答，值得被认真对待。</h2>' +
-          '<p>你提到最近两周可能有过伤害自己的想法。谢谢你愿意如实回答。请不要独自承受：现在就联系一位可信任的人陪着你，并联系当地的危机支持或急救服务。</p>' +
+          '<p>你提到最近两周可能有过伤害自己的想法。请不要独自承受：现在就联系一位可信任的人，或当地的危机支持服务。</p>' +
           '<p>如果你正处于立即危险中，请立刻拨打当地急救电话或前往最近的急诊室。</p>' +
           '<a class="btn btn--primary" href="#/help">查看24小时求助热线 ' + icon("arrowRight") + '</a>' +
         '</div>' +
@@ -606,7 +535,7 @@
           '<div class="result-header">' +
             '<span class="pill pill--' + scale.tone + '">本次结果 · 未保存</span>' +
             '<h1 id="result-title" tabindex="-1">' + esc(scale.code) + ' 自评结果</h1>' +
-            '<p class="page-lead">这是根据你刚才的回答，在浏览器里即时计算出的结果。它只显示在本次页面上，没有被上传或保存。</p>' +
+            '<p class="page-lead">结果只显示在当前页面，没有保存。</p>' +
           '</div>' +
         '</div>' +
       '</section>' +
@@ -624,9 +553,9 @@
             '</div>' +
             scoreZones(scale, zone.range) +
             '<div class="result-interpretation">' + paragraphs.map(function (paragraph) { return '<p>' + esc(paragraph) + '</p>'; }).join("") + '</div>' +
-            '<div class="result-note">' + icon("info") + '<p>分数只是此刻的一个切面，不等于诊断，也不能定义你是谁。若你感到明显痛苦，即使分数不高，也可以向专业人员求助。</p></div>' +
+            '<p class="result-note">' + icon("info") + '<span>筛查结果不等于诊断，也不能定义你是谁。即使分数不高，明显痛苦也值得求助。</span></p>' +
             '<div class="result-actions">' + primaryAction + '<button class="btn btn--ghost" type="button" id="restartAssessment">重新填写</button></div>' +
-            '<div class="result-privacy-note">' + icon("shield") + '<span>本次答案和结果没有上传、没有保存，也没有写入浏览器存储。刷新、关闭或离开后不再保留；如想留作就医沟通，请自行截图或记下分数。</span></div>' +
+            '<p class="result-privacy-note">' + icon("shield") + '<span>答案和结果没有上传或保存，离开此页即消失。需要留存请自行截图。</span></p>' +
             '<div class="result-next"><a class="text-link" href="#/scales/' + esc(scale.slug) + '">返回 ' + esc(scale.code) + ' 说明</a><a class="text-link" href="#/scales">全部量表 ' + icon("arrowRight") + '</a></div>' +
           '</article>' +
         '</div>' +
@@ -753,27 +682,15 @@
       '<section class="assess-hero">' +
         '<div class="container">' +
           breadcrumbs([{ label: "首页", href: "#/" }, { label: "标准问卷", href: "#/scales" }, { label: scale.code, href: "#/scales/" + scale.slug }, { label: "匿名自评" }]) +
-          '<div class="assess-hero-grid">' +
-            '<div class="assess-hero-copy">' +
-              '<div class="scale-header-tags"><span class="pill pill--' + scale.tone + '">匿名自评</span><span class="pill pill--plain">' + esc(scale.category) + '</span></div>' +
-              '<h1>' + esc(scale.name) + ' <span class="assess-hero-code">' + esc(scale.code) + '</span></h1>' +
-              '<p class="page-lead">请根据' + esc(scale.recall) + '的实际感受作答。这里没有“对错”，也不必挑看起来更好的答案。</p>' +
-              '<ul class="assess-meta">' +
-                '<li>' + icon("list") + scale.questions.length + ' 个条目</li>' +
-                '<li>' + icon("clock") + esc(scale.time) + '</li>' +
-                '<li>' + icon("calendar") + esc(scale.recall) + '</li>' +
-              '</ul>' +
-            '</div>' +
-            '<div class="assess-privacy-card">' +
-              '<span class="assess-privacy-icon">' + icon("shield") + '</span>' +
-              '<div><strong>这页不会上传或保存你的答案</strong><p>所有作答只在当前页面里计算。刷新、关闭或离开后，答案和结果都会消失；没有账号，也没有历史记录。</p></div>' +
-            '</div>' +
+          '<div class="assess-hero-copy">' +
+            '<h1>' + esc(scale.name) + ' <span class="assess-hero-code">' + esc(scale.code) + '</span></h1>' +
+            '<p class="page-lead">' + total + ' 个问题，' + esc(scale.time) + '。按' + esc(scale.recall) + '的实际感受作答，没有对错。</p>' +
+            '<p class="assess-privacy-line">' + icon("shield") + '<span>答案只留在此页，不上传、不保存。</span></p>' +
           '</div>' +
         '</div>' +
       '</section>' +
       '<section class="section assess-section">' +
-        '<div class="container assess-layout">' +
-          '<div class="assess-main">' +
+        '<div class="container assess-container">' +
             '<form id="assessForm" class="assess-form" novalidate autocomplete="off">' +
               '<div class="assess-progress-row">' +
                 '<span id="assessProgressText" aria-live="polite">已完成 0 / ' + total + '</span>' +
@@ -806,26 +723,8 @@
                 '<button class="btn btn--primary" type="submit">查看本次结果 ' + icon("arrowRight") + '</button>' +
                 '<button class="btn btn--ghost" type="button" id="resetAssessment">清空重填</button>' +
               '</div>' +
-              '<p class="assess-footnote">' + icon("lock") + '结果在你的浏览器里即时计算，本站不会收到你的答案、分数或结果。</p>' +
+              '<p class="assess-footnote">' + icon("lock") + '<span>答案只在浏览器里计算，不发送到服务器；刷新或离开后不保留。</span><a class="text-link" href="#/scales/' + esc(scale.slug) + '">量表说明</a></p>' +
             '</form>' +
-          '</div>' +
-          '<aside class="assess-aside" aria-label="作答提示与求助">' +
-            '<div class="aside-card">' +
-              '<span class="aside-label">作答前请知道</span>' +
-              '<ul class="assess-tips">' +
-                '<li>' + icon("check") + '<span>按过去两周的实际感受回答。<br>不需要追求“正确”答案。</span></li>' +
-                '<li>' + icon("heart") + '<span>如果某道题让你不舒服，可以随时暂停或离开。</span></li>' +
-                '<li>' + icon("info") + '<span>结果是筛查参考，不是诊断，也不能说明症状的原因。</span></li>' +
-              '</ul>' +
-              '<a class="text-link" href="#/scales/' + esc(scale.slug) + '">先读 ' + esc(scale.code) + ' 的完整说明 ' + icon("arrowRight") + '</a>' +
-            '</div>' +
-            '<div class="aside-card aside-card--help">' +
-              '<span class="aside-label">需要立即帮助？</span>' +
-              '<h2>如果你或他人正处于危险中</h2>' +
-              '<p>请立刻拨打当地急救电话，或前往最近的急诊室。</p>' +
-              '<a class="btn btn--soft btn--full" href="#/help">查看求助资源 ' + icon("arrowRight") + '</a>' +
-            '</div>' +
-          '</aside>' +
         '</div>' +
       '</section>'
     );
@@ -834,7 +733,6 @@
   function renderScale(slug) {
     const scale = scaleBySlug.get(slug);
     if (!scale) return renderNotFound();
-    const next = SCALES.filter(function (item) { return item.slug !== scale.slug; }).slice(0, 3);
 
     return (
       '<div class="container">' +
@@ -863,80 +761,44 @@
           '</div>' +
         '</div>' +
       '</header>' +
-      '<div class="container scale-detail-layout">' +
-        '<div class="scale-detail-main">' +
-          '<div class="notice-inline notice-inline--ready">' +
-            '<span class="notice-inline-icon">' + icon("shield") + '</span>' +
-            '<div><strong>匿名在线自评已开放</strong><p>答案只在这个页面里处理，不上传、不保存；刷新或关闭后，本次答案和结果都会消失。结果仅供筛查参考，不构成诊断。</p></div>' +
-            '<a class="btn btn--primary notice-inline-action" href="#/assess/' + esc(scale.slug) + '">开始自评 ' + icon("arrowRight") + '</a>' +
+      '<div class="container scale-detail-single">' +
+        '<div class="start-strip">' +
+          '<div>' +
+            '<strong>想了解最近两周的状态？</strong>' +
+            '<p>' + scale.questions.length + ' 个问题，' + esc(scale.time) + '。按实际感受作答，答案不上传、不保存。</p>' +
           '</div>' +
+          '<a class="btn btn--primary" href="#/assess/' + esc(scale.slug) + '">开始自评 ' + icon("arrowRight") + '</a>' +
+        '</div>' +
+        '<div class="scale-detail-main">' +
           '<section class="detail-block" aria-labelledby="what-title">' +
-            '<p class="kicker">01 / 认识它</p>' +
-            '<h2 id="what-title">这个量表是什么？</h2>' +
+            '<p class="kicker">关于这个量表</p>' +
+            '<h2 id="what-title">' + esc(scale.name) + '是什么？</h2>' +
             scale.intro.map(function (paragraph) { return '<p>' + paragraph + '</p>'; }).join("") +
-          '</section>' +
-          '<section class="detail-block" aria-labelledby="can-title">' +
-            '<p class="kicker">02 / 它的边界</p>' +
-            '<h2 id="can-title">它能做什么，不能做什么？</h2>' +
-            '<div class="strengths-grid">' +
-              '<div class="strength-panel strength-panel--yes">' +
-                '<h3>' + icon("check") + '适合用来</h3>' +
-                '<ul>' + scale.helps.map(function (item) { return '<li>' + esc(item) + '</li>'; }).join("") + '</ul>' +
-              '</div>' +
-              '<div class="strength-panel strength-panel--no">' +
-                '<h3>' + icon("x") + '不能用来</h3>' +
-                '<ul>' + scale.limits.map(function (item) { return '<li>' + esc(item) + '</li>'; }).join("") + '</ul>' +
-              '</div>' +
-            '</div>' +
+            '<p class="scale-boundary">它是筛查参考，不是诊断，也不能替代专业评估。</p>' +
           '</section>' +
           '<section class="detail-block" aria-labelledby="score-title">' +
-            '<p class="kicker">03 / 如何看待分数</p>' +
-            '<h2 id="score-title">分数怎么理解？</h2>' +
-            scale.scoring.map(function (paragraph) { return '<p>' + paragraph + '</p>'; }).join("") +
+            '<p class="kicker">分数怎么理解</p>' +
+            '<h2 id="score-title">常用的参考范围</h2>' +
+            '<p>' + esc(scale.scoring[0]) + '</p>' +
             scoreZones(scale) +
             '<p class="scoring-note">' + icon("info") + '<span>' + esc(scale.scoringNote) + '</span></p>' +
           '</section>' +
-          '<section class="detail-block" aria-labelledby="tips-title">' +
-            '<p class="kicker">04 / 如果要填写</p>' +
-            '<h2 id="tips-title">填写前需要知道</h2>' +
-            '<ul class="tips-list">' + scale.tips.map(function (item) { return '<li>' + icon("check") + '<span>' + esc(item) + '</span></li>'; }).join("") + '</ul>' +
-          '</section>' +
           '<section class="detail-block source-block" aria-labelledby="source-title">' +
-            '<p class="kicker">05 / 来源</p>' +
-            '<h2 id="source-title">来源与授权</h2>' +
+            '<p class="kicker">来源</p>' +
+            '<h2 id="source-title">题目与授权</h2>' +
+            '<p>' + esc(scale.chineseSource.note) + ' ' + esc(scale.source.licenseNote) + '</p>' +
             '<p><strong>原始文献：</strong>' + esc(scale.citation) + '</p>' +
-            '<p><strong>开发者：</strong>' + esc(scale.developers) + '</p>' +
-            '<p><strong>中文题目：</strong>' + esc(scale.chineseSource.note) + '</p>' +
-            '<p>' + esc(scale.source.licenseNote) + '</p>' +
-            '<a class="text-link text-link--external" href="' + esc(scale.source.officialUrl) + '" target="_blank" rel="noopener noreferrer">访问 ' + esc(scale.source.organization) + icon("external") + '</a>' +
-            '<br><a class="text-link text-link--external" href="' + esc(scale.chineseSource.url) + '" target="_blank" rel="noopener noreferrer">' + esc(scale.chineseSource.label) + '（PDF）' + icon("external") + '</a>' +
-            '<p class="source-date">资料核对日期：' + formatDate(SITE.reviewedAt) + '</p>' +
+            '<div class="source-links">' +
+              '<a class="text-link text-link--external" href="' + esc(scale.source.officialUrl) + '" target="_blank" rel="noopener noreferrer">PHQ Screeners 官网 ' + icon("external") + '</a>' +
+              '<a class="text-link text-link--external" href="' + esc(scale.chineseSource.url) + '" target="_blank" rel="noopener noreferrer">' + esc(scale.chineseSource.label) + icon("external") + '</a>' +
+            '</div>' +
           '</section>' +
         '</div>' +
-        '<aside class="scale-aside" aria-label="量表状态与相关阅读">' +
-          '<div class="aside-card">' +
-            '<span class="aside-label">当前状态</span>' +
-            '<div class="status-pill status-pill--ready">' + icon("check") + '匿名自评已开放</div>' +
-            '<p>可以在线作答并即时查看本次结果。答案不上传、不保存，结果只作筛查参考，不构成诊断。</p>' +
-            '<a class="btn btn--primary btn--full" href="#/assess/' + esc(scale.slug) + '">开始匿名自评 ' + icon("arrowRight") + '</a>' +
-            '<a class="aside-help-link" href="#/help">需要帮助？查看求助资源</a>' +
-          '</div>' +
-          '<div class="aside-card aside-card--small">' +
-            '<span class="aside-label">不确定从哪里开始？</span>' +
-            '<h2>先了解什么时候该寻求专业帮助。</h2>' +
-            '<a class="text-link" href="#/articles/when-to-seek-help">阅读这篇科普 ' + icon("arrowRight") + '</a>' +
-          '</div>' +
-        '</aside>' +
-      '</div>' +
-      '<section class="section more-scales-section" aria-labelledby="more-scales-title">' +
-        '<div class="container">' +
-          '<div class="section-head">' +
-            '<div><p class="kicker">再看看</p><h2 id="more-scales-title">其他常用量表</h2></div>' +
-            '<a class="text-link" href="#/scales">返回量表目录 ' + icon("arrowRight") + '</a>' +
-          '</div>' +
-          '<div class="more-scales-grid">' + next.map(function (item) { return scaleMini(item).replace("scale-mini ", "scale-mini scale-mini--light "); }).join("") + '</div>' +
+        '<div class="scale-detail-footer">' +
+          '<a class="text-link" href="#/scales">' + icon("chevronLeft") + '全部量表</a>' +
+          '<a class="text-link" href="#/articles/when-to-seek-help">什么时候该寻求专业帮助 ' + icon("arrowRight") + '</a>' +
         '</div>' +
-      '</section>'
+      '</div>'
     );
   }
 
