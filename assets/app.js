@@ -149,7 +149,7 @@
             '<li>' + icon("clock") + '<span>' + esc(scale.time) + '</span></li>' +
             '<li>' + icon("calendar") + '<span>' + esc(scale.recall) + '</span></li>' +
           '</ul>' +
-          '<span class="arrow-text scale-card-cta">了解这个量表 ' + icon("arrowRight") + '</span>' +
+          '<span class="arrow-text scale-card-cta">查看说明并开始自评 ' + icon("arrowRight") + '</span>' +
         '</a>' +
       '</article>'
     );
@@ -242,14 +242,14 @@
           '<div class="hero-copy">' +
             '<p class="eyebrow"><span class="eyebrow-dot"></span>' + esc(SITE.tagline) + '</p>' +
             '<h1>照顾心身健康，<br>从<span class="mark">读懂自己<svg viewBox="0 0 180 16" preserveAspectRatio="none" aria-hidden="true"><path d="M5 11C42 4 104 2 175 7" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span>开始。</h1>' +
-            '<p class="hero-desc">用听得懂的语言，分享有依据的心身健康知识；把常用的心理自评量表整理在一起，陪你更有方向地了解自己的状态。</p>' +
+            '<p class="hero-desc">用听得懂的语言，分享有依据的心身健康知识；常用心理自评量表可以在线匿名自评，答案不上传、不保存。</p>' +
             '<div class="hero-actions">' +
               '<a class="btn btn--primary" href="#/articles">阅读科普文章' + icon("arrowRight") + '</a>' +
               '<a class="btn btn--ghost" href="#/scales">' + icon("clipboardList") + '浏览标准问卷</a>' +
             '</div>' +
             '<ul class="hero-trust" aria-label="平台特点">' +
               '<li>' + icon("check") + '公益科普</li>' +
-              '<li>' + icon("check") + '第一版不收集答卷</li>' +
+              '<li>' + icon("check") + '答案不上传、不保存</li>' +
               '<li>' + icon("check") + '不替代专业诊断</li>' +
             '</ul>' +
           '</div>' +
@@ -279,7 +279,7 @@
             '<a class="quick-card quick-card--scales" href="#/scales">' +
               '<div class="quick-card-top"><span class="quick-index">02</span><span class="quick-icon">' + icon("clipboardList") + '</span></div>' +
               '<h3>认识常用量表</h3>' +
-              '<p>了解 ' + SCALES.length + ' 个心理自评筛查工具，知道它们能做什么、不能做什么。</p>' +
+              '<p>' + SCALES.length + ' 个常用心理自评工具：先读说明，也可以匿名在线自评。</p>' +
               '<span class="quick-foot">标准问卷目录 <span class="circle-arrow">' + icon("arrowRight") + '</span></span>' +
             '</a>' +
             '<a class="quick-card quick-card--help" href="#/help">' +
@@ -309,8 +309,8 @@
               '<p class="kicker kicker--light">标准问卷</p>' +
               '<h2>先了解，<br>再决定下一步。</h2>' +
               '<p>我们整理了几个常用的心理自评筛查工具。它们可以帮助你更具体地描述最近的状态，但不是诊断，也不是给自己贴标签。</p>' +
-              '<p class="panel-availability">' + icon("lock") + '第一版仅提供量表介绍，在线填写暂未开放</p>' +
-              '<a class="btn btn--cream" href="#/scales">查看全部量表 ' + icon("arrowRight") + '</a>' +
+              '<p class="panel-availability">' + icon("shield") + '已开放匿名在线自评：答案不上传、不保存，结果仅供参考</p>' +
+              '<a class="btn btn--cream" href="#/scales">选择量表开始自评 ' + icon("arrowRight") + '</a>' +
             '</div>' +
             '<div class="scale-mini-grid">' + SCALES.map(scaleMini).join("") + '</div>' +
           '</div>' +
@@ -448,8 +448,8 @@
       '<section class="section section--listing">' +
         '<div class="container">' +
           '<div class="notice-card">' +
-            '<span class="notice-card-icon">' + icon("info") + '</span>' +
-            '<div><h2>先说明：这里不是“考试”</h2><p>第一版仅提供量表介绍，暂不支持在线填写或自动计分。开放填写前，我们会先核对中文版本、计分规则和授权要求，并由专业人员审核。</p></div>' +
+            '<span class="notice-card-icon">' + icon("shield") + '</span>' +
+            '<div><h2>匿名在线自评已开放：答案不上传、不保存</h2><p>这 4 个量表可以在线作答，提交后只在当前页面即时计算并展示本次结果。请按过去两周的真实感受回答；答案和分数不会被上传或保存，刷新、关闭或离开页面后即消失。结果仅供筛查参考，不构成诊断。</p></div>' +
           '</div>' +
           '<div class="scale-grid">' + SCALES.map(scaleCard).join("") + '</div>' +
           '<div class="scale-bottom-note">' +
@@ -462,19 +462,372 @@
     );
   }
 
-  function scoreZones(scale) {
+  function scoreZones(scale, activeRange) {
     const isSeverity = scale.zonesKind === "severity";
     return (
       '<div class="' + (isSeverity ? "severity-chart" : "threshold-zones") + '" role="list" aria-label="' + (isSeverity ? "常用参考分级" : "常用筛查界值") + '">' +
         scale.zones.map(function (zone) {
+          const isCurrent = activeRange && zone.range === activeRange;
           return (
-            '<div class="score-zone score-zone--' + zone.tone + '" role="listitem">' +
+            '<div class="score-zone score-zone--' + zone.tone + (isCurrent ? " is-current" : "") + '" role="listitem"' + (isCurrent ? ' aria-current="true"' : "") + '>' +
               '<span class="score-range">' + esc(zone.range) + ' 分</span>' +
               '<span class="score-label">' + esc(zone.label) + '</span>' +
             '</div>'
           );
         }).join("") +
       '</div>'
+    );
+  }
+
+  function getMaxScore(scale) {
+    const maxOption = scale.options.reduce(function (max, option) {
+      return Math.max(max, option.value);
+    }, 0);
+    return maxOption * scale.questions.length;
+  }
+
+  function getZoneForScore(scale, score) {
+    const matched = scale.zones.find(function (zone) {
+      const parts = zone.range.split(/[–-]/).map(function (part) { return Number(part.trim()); });
+      return parts.length === 2 && score >= parts[0] && score <= parts[1];
+    });
+    return matched || scale.zones[scale.zones.length - 1];
+  }
+
+  function resultInterpretation(scale, zone) {
+    const label = zone.label;
+    if (scale.zonesKind === "threshold") {
+      const isBrief = scale.slug === "phq-2" || scale.slug === "gad-2";
+      const fullCode = scale.slug === "phq-2" ? "PHQ-9" : "GAD-7";
+      const isPositive = Number(zone.range.split(/[–-]/)[0].trim()) >= 3;
+      if (isBrief && isPositive) {
+        return [
+          "你的总分达到常用筛查界值（3 分），提示可能需要进一步评估。",
+          scale.code + " 只覆盖两条核心症状，不能判断严重程度。你可以继续完成 " + fullCode + "，或直接联系医生或心理专业人士；如果对此感到担心，也可以先查看求助资源。"
+        ];
+      }
+      if (isBrief) {
+        return [
+          "你的总分低于常用筛查界值（3 分）。这不代表“完全没有困扰”。",
+          "如果你持续感到痛苦，或学习、工作和关系受到影响，仍可以向医生或心理专业人士求助。"
+        ];
+      }
+      return [
+        "你的总分是 " + zone.range + " 分。",
+        zone.label + "提示需要结合完整量表和专业评估进一步了解。"
+      ];
+    }
+
+    const phqCopy = {
+      "无或极轻": [
+        "你的总分处于常用的“无或极轻”范围。这表示过去两周你报告的相关症状较少。",
+        "分数只是筛查参考；如果你仍然感到明显痛苦，或生活受到影响，也可以向专业人员求助。"
+      ],
+      "轻度": [
+        "你的总分处于常用的“轻度”范围。过去两周你可能已经受到一些抑郁相关症状的困扰。",
+        "可以先关注休息、日常节律和可信任的支持；如果这些感受持续、加重或影响生活，建议与医生或心理专业人士聊聊。"
+      ],
+      "中度": [
+        "你的总分处于常用的“中度”范围。这提示过去两周你可能承受了较明显的抑郁相关症状。",
+        "建议尽快联系医生或心理专业人士做进一步评估；如果情况恶化或你感到难以应对，请及时求助。"
+      ],
+      "中重度": [
+        "你的总分处于常用的“中重度”范围。这提示过去两周你可能承受了较重的抑郁相关症状。",
+        "请尽快联系医生或心理专业人士做进一步评估。如果你感到无法保证自己的安全，请立刻联系当地急救服务或危机热线。"
+      ],
+      "重度": [
+        "你的总分处于常用的“重度”范围。这提示过去两周你可能承受了很重的抑郁相关症状。",
+        "请尽快联系医生或心理专业人士做进一步评估。如果你感到无法保证自己的安全，请立刻联系当地急救服务或危机热线。"
+      ]
+    };
+
+    const gadCopy = {
+      "无或极轻": [
+        "你的总分处于常用的“无或极轻”范围。这表示过去两周你报告的焦虑相关症状较少。",
+        "分数只是筛查参考；如果你仍然感到明显痛苦，或生活受到影响，也可以向专业人员求助。"
+      ],
+      "轻度": [
+        "你的总分处于常用的“轻度”范围。过去两周你可能已经受到一些焦虑相关症状的困扰。",
+        "可以先关注休息、规律作息、减少反复搜索令人不安的信息，并尝试缓慢呼吸等放松方式；如果焦虑持续或影响生活，建议咨询专业人员。"
+      ],
+      "中度": [
+        "你的总分处于常用的“中度”范围。这提示过去两周你可能承受了较明显的焦虑相关症状。",
+        "建议尽快联系医生或心理专业人士做进一步评估；如果出现频繁的惊恐发作或你感到难以应对，请及时求助。"
+      ],
+      "重度": [
+        "你的总分处于常用的“重度”范围。这提示过去两周你可能承受了较重的焦虑相关症状。",
+        "请尽快联系医生或心理专业人士做进一步评估。如果你出现伤害自己的想法，或感到无法保证自己的安全，请立刻联系当地急救服务或危机热线。"
+      ]
+    };
+    const dictionary = scale.slug === "gad-7" ? gadCopy : phqCopy;
+    return dictionary[label] || [
+      "你的总分是 " + zone.range + " 分，落在常用的“" + label + "”参考范围。",
+      "结果只供筛查参考，不构成诊断；如有需要，请向专业人员求助。"
+    ];
+  }
+
+  function riskCardHtml() {
+    return (
+      '<section class="risk-card" aria-labelledby="risk-title">' +
+        '<span class="risk-icon">' + icon("heart") + '</span>' +
+        '<div>' +
+          '<p class="kicker">请优先照顾自己的安全</p>' +
+          '<h2 id="risk-title" tabindex="-1">你刚才的回答，值得被认真对待。</h2>' +
+          '<p>你提到最近两周可能有过伤害自己的想法。谢谢你愿意如实回答。请不要独自承受：现在就联系一位可信任的人陪着你，并联系当地的危机支持或急救服务。</p>' +
+          '<p>如果你正处于立即危险中，请立刻拨打当地急救电话或前往最近的急诊室。</p>' +
+          '<a class="btn btn--primary" href="#/help">查看24小时求助热线 ' + icon("arrowRight") + '</a>' +
+        '</div>' +
+      '</section>'
+    );
+  }
+
+  function renderAssessmentResult(scale, result) {
+    const zone = result.zone;
+    const paragraphs = resultInterpretation(scale, zone);
+    const isBrief = scale.slug === "phq-2" || scale.slug === "gad-2";
+    const fullCode = scale.slug === "phq-2" ? "PHQ-9" : "GAD-7";
+    const fullSlug = scale.slug === "phq-2" ? "phq-9" : "gad-7";
+    const isHigh = Number(zone.range.split(/[–-]/)[0].trim()) >= 10;
+    let primaryAction = "";
+    if (result.risk) {
+      primaryAction = '<a class="btn btn--primary" href="#/help">查看求助热线 ' + icon("arrowRight") + '</a>';
+    } else if (isBrief && !zone.range.startsWith("0")) {
+      primaryAction = '<a class="btn btn--primary" href="#/assess/' + fullSlug + '">继续做 ' + fullCode + ' ' + icon("arrowRight") + '</a>';
+    } else if (isHigh) {
+      primaryAction = '<a class="btn btn--primary" href="#/help">查看求助资源 ' + icon("arrowRight") + '</a>';
+    } else {
+      primaryAction = '<a class="btn btn--primary" href="#/articles/when-to-seek-help">什么时候该寻求专业帮助 ' + icon("arrowRight") + '</a>';
+    }
+
+    return (
+      '<section class="assess-hero assess-hero--result">' +
+        '<div class="container">' +
+          breadcrumbs([{ label: "首页", href: "#/" }, { label: "标准问卷", href: "#/scales" }, { label: scale.code, href: "#/scales/" + scale.slug }, { label: "本次结果" }]) +
+          '<div class="result-header">' +
+            '<span class="pill pill--' + scale.tone + '">本次结果 · 未保存</span>' +
+            '<h1 id="result-title" tabindex="-1">' + esc(scale.code) + ' 自评结果</h1>' +
+            '<p class="page-lead">这是根据你刚才的回答，在浏览器里即时计算出的结果。它只显示在本次页面上，没有被上传或保存。</p>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="section result-section">' +
+        '<div class="container result-layout">' +
+          (result.risk ? riskCardHtml() : "") +
+          '<article class="result-card">' +
+            '<div class="result-top">' +
+              '<div class="result-score" aria-label="本次总分 ' + result.score + ' 分，满分 ' + result.maxScore + ' 分"><strong>' + result.score + '</strong><span>总分 / ' + result.maxScore + '</span></div>' +
+              '<div class="result-top-copy">' +
+                '<p class="kicker">本次总分</p>' +
+                '<h2>常用参考范围：' + esc(zone.label) + '</h2>' +
+                '<p>你的本次总分是 ' + result.score + ' 分（满分 ' + result.maxScore + ' 分）。</p>' +
+              '</div>' +
+            '</div>' +
+            scoreZones(scale, zone.range) +
+            '<div class="result-interpretation">' + paragraphs.map(function (paragraph) { return '<p>' + esc(paragraph) + '</p>'; }).join("") + '</div>' +
+            '<div class="result-note">' + icon("info") + '<p>分数只是此刻的一个切面，不等于诊断，也不能定义你是谁。若你感到明显痛苦，即使分数不高，也可以向专业人员求助。</p></div>' +
+            '<div class="result-actions">' + primaryAction + '<button class="btn btn--ghost" type="button" id="restartAssessment">重新填写</button></div>' +
+            '<div class="result-privacy-note">' + icon("shield") + '<span>本次答案和结果没有上传、没有保存，也没有写入浏览器存储。刷新、关闭或离开后不再保留；如想留作就医沟通，请自行截图或记下分数。</span></div>' +
+            '<div class="result-next"><a class="text-link" href="#/scales/' + esc(scale.slug) + '">返回 ' + esc(scale.code) + ' 说明</a><a class="text-link" href="#/scales">全部量表 ' + icon("arrowRight") + '</a></div>' +
+          '</article>' +
+        '</div>' +
+      '</section>'
+    );
+  }
+
+  function initAssessment(scale) {
+    const form = document.getElementById("assessForm");
+    if (!form) return;
+    const total = scale.questions.length;
+    const answers = new Array(total).fill(null);
+    const progress = document.getElementById("assessProgress");
+    const progressText = document.getElementById("assessProgressText");
+    const errorBox = document.getElementById("assessError");
+    const questionCards = Array.prototype.slice.call(form.querySelectorAll(".question-card"));
+
+    function answeredCount() {
+      return answers.filter(function (value) { return value !== null; }).length;
+    }
+
+    function updateProgress() {
+      const count = answeredCount();
+      if (progress) progress.value = count;
+      if (progressText) progressText.textContent = "已完成 " + count + " / " + total;
+    }
+
+    function clearQuestionError(index) {
+      const card = questionCards[index];
+      if (!card) return;
+      card.classList.remove("is-missing");
+      const fieldset = card.querySelector("fieldset");
+      if (fieldset) fieldset.removeAttribute("aria-invalid");
+    }
+
+    form.addEventListener("change", function (event) {
+      const input = event.target.closest ? event.target.closest('input[type="radio"]') : null;
+      if (!input || !form.contains(input)) return;
+      const index = Number(input.name.slice(1));
+      if (!Number.isInteger(index) || index < 0 || index >= total) return;
+      answers[index] = Number(input.value);
+      clearQuestionError(index);
+      updateProgress();
+      if (answeredCount() === total && errorBox) {
+        errorBox.hidden = true;
+        errorBox.textContent = "";
+      }
+    });
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const missing = [];
+      answers.forEach(function (value, index) {
+        if (value === null) missing.push(index);
+      });
+      questionCards.forEach(function (card, index) {
+        const isMissing = missing.indexOf(index) !== -1;
+        card.classList.toggle("is-missing", isMissing);
+        const fieldset = card.querySelector("fieldset");
+        if (fieldset) {
+          if (isMissing) fieldset.setAttribute("aria-invalid", "true");
+          else fieldset.removeAttribute("aria-invalid");
+        }
+      });
+      if (missing.length) {
+        if (errorBox) {
+          errorBox.hidden = false;
+          errorBox.textContent = "还有第 " + missing.map(function (index) { return index + 1; }).join("、") + " 题没有回答，请完成后再查看结果。";
+          errorBox.scrollIntoView({ block: "center" });
+        }
+        const firstMissing = form.querySelector('input[name="q' + missing[0] + '"]');
+        if (firstMissing) firstMissing.focus({ preventScroll: true });
+        return;
+      }
+
+      const score = answers.reduce(function (sum, value) { return sum + value; }, 0);
+      const zone = getZoneForScore(scale, score);
+      const risk = typeof scale.riskItemIndex === "number" && answers[scale.riskItemIndex] > 0;
+      const result = { score: score, zone: zone, risk: risk, maxScore: getMaxScore(scale) };
+      answers.length = 0;
+      showAssessmentResult(scale, result);
+    });
+
+    const resetButton = document.getElementById("resetAssessment");
+    if (resetButton) {
+      resetButton.addEventListener("click", function () {
+        form.reset();
+        answers.fill(null);
+        questionCards.forEach(function (card, index) { clearQuestionError(index); });
+        if (errorBox) {
+          errorBox.hidden = true;
+          errorBox.textContent = "";
+        }
+        updateProgress();
+        const firstInput = form.querySelector('input[type="radio"]');
+        if (firstInput) firstInput.focus();
+      });
+    }
+  }
+
+  function showAssessmentResult(scale, result) {
+    app.innerHTML = renderAssessmentResult(scale, result);
+    document.title = scale.code + " 自评结果｜心晴";
+    setMetaDescription("本次匿名自评结果，仅在当前页面显示，不上传、不保存。");
+    window.scrollTo(0, 0);
+    const focusTarget = result.risk ? document.getElementById("risk-title") : document.getElementById("result-title");
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
+    announcer.textContent = result.risk
+      ? "本次自评结果已生成，未保存。请优先查看安全提示。"
+      : "本次自评结果已生成，没有保存。";
+    const restartButton = document.getElementById("restartAssessment");
+    if (restartButton) {
+      restartButton.addEventListener("click", function () {
+        render(false);
+      });
+    }
+  }
+
+  function renderAssessment(slug) {
+    const scale = scaleBySlug.get(slug);
+    if (!scale) return renderNotFound();
+    const total = scale.questions.length;
+    return (
+      '<section class="assess-hero">' +
+        '<div class="container">' +
+          breadcrumbs([{ label: "首页", href: "#/" }, { label: "标准问卷", href: "#/scales" }, { label: scale.code, href: "#/scales/" + scale.slug }, { label: "匿名自评" }]) +
+          '<div class="assess-hero-grid">' +
+            '<div class="assess-hero-copy">' +
+              '<div class="scale-header-tags"><span class="pill pill--' + scale.tone + '">匿名自评</span><span class="pill pill--plain">' + esc(scale.category) + '</span></div>' +
+              '<h1>' + esc(scale.name) + ' <span class="assess-hero-code">' + esc(scale.code) + '</span></h1>' +
+              '<p class="page-lead">请根据' + esc(scale.recall) + '的实际感受作答。这里没有“对错”，也不必挑看起来更好的答案。</p>' +
+              '<ul class="assess-meta">' +
+                '<li>' + icon("list") + scale.questions.length + ' 个条目</li>' +
+                '<li>' + icon("clock") + esc(scale.time) + '</li>' +
+                '<li>' + icon("calendar") + esc(scale.recall) + '</li>' +
+              '</ul>' +
+            '</div>' +
+            '<div class="assess-privacy-card">' +
+              '<span class="assess-privacy-icon">' + icon("shield") + '</span>' +
+              '<div><strong>这页不会上传或保存你的答案</strong><p>所有作答只在当前页面里计算。刷新、关闭或离开后，答案和结果都会消失；没有账号，也没有历史记录。</p></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="section assess-section">' +
+        '<div class="container assess-layout">' +
+          '<div class="assess-main">' +
+            '<form id="assessForm" class="assess-form" novalidate autocomplete="off">' +
+              '<div class="assess-progress-row">' +
+                '<span id="assessProgressText" aria-live="polite">已完成 0 / ' + total + '</span>' +
+                '<progress id="assessProgress" max="' + total + '" value="0" aria-label="答题进度">0 / ' + total + '</progress>' +
+              '</div>' +
+              '<p class="assess-prompt">' + esc(scale.prompt) + '</p>' +
+              '<ol class="question-list">' +
+                scale.questions.map(function (question, index) {
+                  return (
+                    '<li class="question-card" id="question-' + index + '" data-question="' + index + '">' +
+                      '<fieldset>' +
+                        '<legend class="question-legend"><span class="question-number" aria-hidden="true">' + (index + 1) + '</span><span class="question-text">' + esc(question) + '</span></legend>' +
+                        '<div class="option-grid">' +
+                          scale.options.map(function (option) {
+                            return (
+                              '<label class="option">' +
+                                '<input type="radio" name="q' + index + '" value="' + option.value + '">' +
+                                '<span class="option-content">' + esc(option.label) + '</span>' +
+                              '</label>'
+                            );
+                          }).join("") +
+                        '</div>' +
+                      '</fieldset>' +
+                    '</li>'
+                  );
+                }).join("") +
+              '</ol>' +
+              '<div class="form-error" id="assessError" role="alert" hidden></div>' +
+              '<div class="assess-actions">' +
+                '<button class="btn btn--primary" type="submit">查看本次结果 ' + icon("arrowRight") + '</button>' +
+                '<button class="btn btn--ghost" type="button" id="resetAssessment">清空重填</button>' +
+              '</div>' +
+              '<p class="assess-footnote">' + icon("lock") + '结果在你的浏览器里即时计算，本站不会收到你的答案、分数或结果。</p>' +
+            '</form>' +
+          '</div>' +
+          '<aside class="assess-aside" aria-label="作答提示与求助">' +
+            '<div class="aside-card">' +
+              '<span class="aside-label">作答前请知道</span>' +
+              '<ul class="assess-tips">' +
+                '<li>' + icon("check") + '<span>按过去两周的实际感受回答。<br>不需要追求“正确”答案。</span></li>' +
+                '<li>' + icon("heart") + '<span>如果某道题让你不舒服，可以随时暂停或离开。</span></li>' +
+                '<li>' + icon("info") + '<span>结果是筛查参考，不是诊断，也不能说明症状的原因。</span></li>' +
+              '</ul>' +
+              '<a class="text-link" href="#/scales/' + esc(scale.slug) + '">先读 ' + esc(scale.code) + ' 的完整说明 ' + icon("arrowRight") + '</a>' +
+            '</div>' +
+            '<div class="aside-card aside-card--help">' +
+              '<span class="aside-label">需要立即帮助？</span>' +
+              '<h2>如果你或他人正处于危险中</h2>' +
+              '<p>请立刻拨打当地急救电话，或前往最近的急诊室。</p>' +
+              '<a class="btn btn--soft btn--full" href="#/help">查看求助资源 ' + icon("arrowRight") + '</a>' +
+            '</div>' +
+          '</aside>' +
+        '</div>' +
+      '</section>'
     );
   }
 
@@ -512,9 +865,10 @@
       '</header>' +
       '<div class="container scale-detail-layout">' +
         '<div class="scale-detail-main">' +
-          '<div class="notice-inline">' +
-            '<span class="notice-inline-icon">' + icon("lock") + '</span>' +
-            '<div><strong>第一版仅提供量表介绍</strong><p>在线填写与自动计分暂未开放。你仍然可以用下面的内容了解这个量表的用途、分数含义与边界。</p></div>' +
+          '<div class="notice-inline notice-inline--ready">' +
+            '<span class="notice-inline-icon">' + icon("shield") + '</span>' +
+            '<div><strong>匿名在线自评已开放</strong><p>答案只在这个页面里处理，不上传、不保存；刷新或关闭后，本次答案和结果都会消失。结果仅供筛查参考，不构成诊断。</p></div>' +
+            '<a class="btn btn--primary notice-inline-action" href="#/assess/' + esc(scale.slug) + '">开始自评 ' + icon("arrowRight") + '</a>' +
           '</div>' +
           '<section class="detail-block" aria-labelledby="what-title">' +
             '<p class="kicker">01 / 认识它</p>' +
@@ -552,17 +906,20 @@
             '<h2 id="source-title">来源与授权</h2>' +
             '<p><strong>原始文献：</strong>' + esc(scale.citation) + '</p>' +
             '<p><strong>开发者：</strong>' + esc(scale.developers) + '</p>' +
+            '<p><strong>中文题目：</strong>' + esc(scale.chineseSource.note) + '</p>' +
             '<p>' + esc(scale.source.licenseNote) + '</p>' +
             '<a class="text-link text-link--external" href="' + esc(scale.source.officialUrl) + '" target="_blank" rel="noopener noreferrer">访问 ' + esc(scale.source.organization) + icon("external") + '</a>' +
+            '<br><a class="text-link text-link--external" href="' + esc(scale.chineseSource.url) + '" target="_blank" rel="noopener noreferrer">' + esc(scale.chineseSource.label) + '（PDF）' + icon("external") + '</a>' +
             '<p class="source-date">资料核对日期：' + formatDate(SITE.reviewedAt) + '</p>' +
           '</section>' +
         '</div>' +
         '<aside class="scale-aside" aria-label="量表状态与相关阅读">' +
           '<div class="aside-card">' +
             '<span class="aside-label">当前状态</span>' +
-            '<div class="status-pill">' + icon("lock") + '仅提供介绍</div>' +
-            '<p>第一版暂不支持在线填写或自动计分。开放前，我们还需要完成中文版本、计分规则和专业审核的核对。</p>' +
-            '<a class="btn btn--soft btn--full" href="#/help">需要帮助？查看求助资源</a>' +
+            '<div class="status-pill status-pill--ready">' + icon("check") + '匿名自评已开放</div>' +
+            '<p>可以在线作答并即时查看本次结果。答案不上传、不保存，结果只作筛查参考，不构成诊断。</p>' +
+            '<a class="btn btn--primary btn--full" href="#/assess/' + esc(scale.slug) + '">开始匿名自评 ' + icon("arrowRight") + '</a>' +
+            '<a class="aside-help-link" href="#/help">需要帮助？查看求助资源</a>' +
           '</div>' +
           '<div class="aside-card aside-card--small">' +
             '<span class="aside-label">不确定从哪里开始？</span>' +
@@ -753,11 +1110,11 @@
     const content =
       '<p>感谢你访问心晴。为了让你更安心地使用本站，请了解以下说明。</p>' +
       '<h2>一、本站提供什么</h2>' +
-      '<p>心晴是一个面向海外华人的公益性心身健康科普平台。我们提供健康科普文章、心理自评量表的介绍，以及求助资源的导航。本站不是医疗机构，也不提供医疗服务。</p>' +
+      '<p>心晴是一个面向海外华人的公益性心身健康科普平台。我们提供健康科普文章、心理自评量表的介绍与匿名在线自评，以及求助资源的导航。本站不是医疗机构，也不提供医疗服务。</p>' +
       '<h2>二、科普内容不构成医疗建议</h2>' +
       '<p>本站的文章和量表介绍仅用于健康教育与信息参考，不能替代医生、心理治疗师、精神科医生或其他合格专业人员的面诊、诊断、治疗和个体化建议。任何有关健康状况的决定，请结合自身情况咨询合适的专业人士。</p>' +
-      '<h2>三、量表介绍与分数的边界</h2>' +
-      '<p>标准化自评量表是筛查和了解症状的工具，不是诊断工具。分数会受到近期压力、身体状况、睡眠、理解方式等多种因素影响。本站第一版不提供在线填写或自动计分；未来如提供相关功能，结果也只应作为进一步沟通的参考，不能作为自我诊断或擅自调整治疗的依据。</p>' +
+      '<h2>三、量表与在线自评的边界</h2>' +
+      '<p>标准化自评量表是筛查和了解症状的工具，不是诊断工具。分数会受到近期压力、身体状况、睡眠、理解方式等多种因素影响。本站的在线自评根据你选择的答案在浏览器中即时计分，答案和结果不上传、不保存；结果只用于健康教育与自我了解，不能作为诊断依据，也不能替代专业评估或治疗建议。请勿仅凭结果自行诊断、停药或调整治疗方案。</p>' +
       '<h2>四、紧急情况</h2>' +
       '<p>如果你出现伤害自己或他人的念头，或正处于立即危险中，请立刻拨打当地急救电话或前往最近的急诊室。也可以查看我们的<a href="#/help">求助资源页</a>，联系当地的危机支持服务。本站无法实时接收或回应求助信息。</p>' +
       '<h2>五、外部链接与第三方服务</h2>' +
@@ -769,22 +1126,24 @@
 
   function renderPrivacy() {
     const content =
-      '<p>我们重视你的隐私。这份说明解释“心晴”网站第一版如何处理与访问相关的信息。</p>' +
-      '<h2>一、第一版不收集的表单信息</h2>' +
-      '<p>第一版是内容展示版：不提供注册、登录、评论、留言或在线答题，不设置任何问卷提交表单。我们不会通过本网站主动收集你的姓名、联系方式、答卷内容或健康信息。</p>' +
-      '<h2>二、网站运行产生的技术信息</h2>' +
-      '<p>本站是托管在 GitHub Pages 上的静态网站。你访问时，GitHub 可能按其隐私声明处理为提供、保护和运营服务所需的技术信息，例如 IP 地址、设备与浏览器类型、访问时间及所请求的页面，并可能设置维持服务安全所必需的 Cookie。我们未添加任何第三方统计、广告或追踪脚本，也不会把这些信息用于推断你的健康状况。实际处理以<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub 隐私声明</a>为准。</p>' +
-      '<h2>三、第三方链接</h2>' +
+      '<p>我们重视你的隐私。这份说明解释“心晴”网站如何处理与访问相关的信息，以及在线自评功能如何保护你的答案。</p>' +
+      '<h2>一、匿名在线自评：不上传、不保存</h2>' +
+      '<p>本站提供匿名在线自评。你选择的答案只在当前页面中由浏览器即时计算，不会发送到我们的服务器，也不会写入 Cookie、localStorage、sessionStorage 或其他浏览器存储。我们不会保存你的原始答案、总分、结果、填写时间，也不会把答卷与 IP 地址或其他标识关联起来。本站没有账号系统，不提供个人历史记录。刷新、关闭或离开页面后，本次作答和结果不再保留。</p>' +
+      '<h2>二、其他个人信息</h2>' +
+      '<p>本站不要求你注册、登录，不提供评论、留言或联系表单，也不要求你填写姓名、邮箱、电话、微信号、位置或健康信息。除了你主动通过微信公众号等站外渠道联系我们之外，我们不会通过网站主动收集可识别你身份的个人信息。</p>' +
+      '<h2>三、网站运行产生的技术信息</h2>' +
+      '<p>本站是托管在 GitHub Pages 上的静态网站。你访问时，GitHub 可能按其隐私声明处理为提供、保护和运营服务所需的技术信息，例如 IP 地址、设备与浏览器类型、访问时间及所请求的页面，并可能设置维持服务安全所必需的 Cookie。这些技术信息不会与你的自评答案合并，因为答案根本没有离开你的浏览器。我们未添加任何第三方统计、广告或追踪脚本，也不会把这些信息用于推断你的健康状况。实际处理以<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub 隐私声明</a>为准。</p>' +
+      '<h2>四、第三方链接</h2>' +
       '<p>求助资源页可能链接到第三方网站或热线。这些服务由相应机构独立运营，适用其自身的隐私政策，我们不控制其信息处理行为。</p>' +
-      '<h2>四、我们不会做的事</h2>' +
-      '<p>在第一版中，我们不要求你提供健康信息，不向第三方出售或出租你的个人信息，也不会使用你的问卷结果进行广告推送。本站不面向儿童定向收集信息。</p>' +
-      '<h2>五、未来功能的变更</h2>' +
-      '<p>如果未来开放在线填写、用户账号或其他需要处理个人信息的功能，我们会在上线前更新本说明，明确告知收集哪些信息、为什么收集、保存多久、谁能访问以及如何删除，并在适用法律要求时取得你的同意。</p>' +
-      '<h2>六、联系与更新</h2>' +
+      '<h2>五、我们不会做的事</h2>' +
+      '<p>我们不会上传或保存你的自评答案和分数，不向第三方出售或出租你的个人信息，也不会根据你的自评结果进行广告推送或用户画像。本站不面向儿童定向收集信息。</p>' +
+      '<h2>六、未来功能的变更</h2>' +
+      '<p>如果未来增加用户账号、保存自评历史、问卷提交或其他需要处理个人信息的功能，我们会在上线前更新本说明，明确告知收集哪些信息、为什么收集、保存多久、谁能访问以及如何删除，并在适用法律要求时取得你的同意。</p>' +
+      '<h2>七、联系与更新</h2>' +
       '<p><strong>运营主体：</strong><span class="placeholder">【待填写：建议为实际运营的非营利机构】</span></p>' +
       '<p><strong>联系渠道：</strong><span class="placeholder">【待填写：微信公众号名称及反馈方式】</span></p>' +
       '<p>本说明最后更新于 ' + formatDate(SITE.reviewedAt) + '。正式对外发布前，将结合运营主体、GitHub Pages 实际配置及目标用户所在地区的法律要求进行复核。</p>';
-    return legalShell("隐私说明", "隐私说明", "第一版不收集答卷，也不要求你注册账号。", content);
+    return legalShell("隐私说明", "隐私说明", "匿名自评的答案不上传、不保存；本站也不要求你注册账号。", content);
   }
 
   function renderNotFound() {
@@ -860,6 +1219,7 @@
     let description = SITE.description;
     let navSection = "";
     let heading = "";
+    let assessmentSlug = null;
 
     if (!first) {
       html = renderHome();
@@ -903,6 +1263,20 @@
         pageTitle = "页面未找到｜心晴";
         heading = "页面未找到";
       }
+    } else if (first === "assess") {
+      navSection = "scales";
+      if (segments.length === 2 && scaleBySlug.has(segments[1])) {
+        const scale = scaleBySlug.get(segments[1]);
+        html = renderAssessment(segments[1]);
+        pageTitle = scale.code + " " + scale.name + " · 匿名自评｜心晴";
+        description = "匿名在线完成" + scale.code + "自评，即时查看本次筛查结果。答案不上传、不保存。";
+        heading = scale.code + " 匿名自评";
+        assessmentSlug = segments[1];
+      } else {
+        html = renderNotFound();
+        pageTitle = "页面未找到｜心晴";
+        heading = "页面未找到";
+      }
     } else if (first === "about") {
       html = renderAbout();
       pageTitle = "关于我们｜心晴";
@@ -932,6 +1306,7 @@
     setMetaDescription(description);
     updateNav(navSection);
     closeMobileMenu();
+    if (assessmentSlug) initAssessment(scaleBySlug.get(assessmentSlug));
 
     const sequence = ++navSequence;
     if (!initial) {
@@ -987,6 +1362,9 @@
 
   window.addEventListener("scroll", updateHeaderState, { passive: true });
   window.addEventListener("hashchange", function () { render(false); });
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) render(false);
+  });
 
   const yearNodes = document.querySelectorAll("[data-year]");
   if (yearNodes.length) {

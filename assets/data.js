@@ -5,7 +5,7 @@
     name: "心晴",
     tagline: "海外华人的心身健康科普站",
     description:
-      "心晴是一个面向海外华人的公益性心身健康科普平台：用听得懂的语言分享有依据的知识，并集中整理常用的心理自评筛查工具。",
+      "心晴是一个面向海外华人的公益性心身健康科普平台：分享有依据的心身健康知识，提供匿名在线心理自评与求助资源，答案不上传、不保存。",
     reviewedAt: "2026-12-20"
   };
 
@@ -308,7 +308,19 @@
     organization: "PHQ Screeners（Pfizer 支持维护）",
     officialUrl: "https://www.phqscreeners.com/",
     licenseNote:
-      "PHQ Screeners 官网说明：站内 PHQ 与 GAD-7 筛查量表可免费下载和使用，具体条款以官网为准。本站第一版仅作量表介绍，不展示或复制题目原文。"
+      "PHQ Screeners 官网说明：PHQ 与 GAD-7 筛查量表及翻译版本可下载，复制、翻译、展示或分发无需另行许可，具体条款以官网为准。本站中文题目由官方繁体中文版转换为简体字；正式临床或科研用途请确认对应的语言版本与常模。"
+  };
+
+  const phqChineseSource = {
+    label: "PHQ-9 官方繁体中文版（台湾）",
+    url: "https://www.phqscreeners.com/images/sites/g/files/g10060481/f/201412/PHQ9_Traditional%20Chinese%20for%20Taiwan.pdf",
+    note: "条目与选项根据 PHQ Screeners 官方繁体中文版仅转换为简体字，并对个别标点作规范化处理。"
+  };
+
+  const gadChineseSource = {
+    label: "GAD-7 官方繁体中文版（香港）",
+    url: "https://www.phqscreeners.com/images/sites/g/files/g10060481/f/201412/GAD7_Traditional%20Chinese%20for%20Hong%20Kong.pdf",
+    note: "条目与选项根据 PHQ Screeners 官方繁体中文版仅转换为简体字，并对个别标点、用字作规范化处理。"
   };
 
   const scales = [
@@ -327,6 +339,26 @@
       recall: "过去两周",
       audience: "成人自评",
       kind: "症状筛查",
+      prompt: "在过去两个星期，有多少时候您受到以下任何问题所困扰？",
+      options: [
+        { value: 0, label: "完全没有" },
+        { value: 1, label: "几天" },
+        { value: 2, label: "一半以上的天数" },
+        { value: 3, label: "几乎每天" }
+      ],
+      questions: [
+        "做事时提不起劲或没有乐趣",
+        "感到心情低落、沮丧或绝望",
+        "入睡困难、睡不安稳或睡眠过多",
+        "感觉疲倦或没有活力",
+        "食欲不振或吃太多",
+        "觉得自己很糟——或觉得自己很失败，或让自己或家人失望",
+        "对事物专注有困难，例如阅读报纸或看电视时",
+        "动作或说话速度缓慢到别人已经察觉，或正好相反——烦躁或坐立不安、动来动去的情况更胜于平常",
+        "有不如死掉或用某种方式伤害自己的念头"
+      ],
+      riskItemIndex: 8,
+      chineseSource: phqChineseSource,
       intro: [
         "PHQ-9 是 Patient Health Questionnaire-9 的缩写，中文常译为“患者健康问卷-9项”。它询问在过去两周里，你有多少天受到情绪低落、兴趣减退、睡眠、精力、注意力等方面问题的困扰。",
         "它是一个筛查工具，不是考试，也不是诊断。分数可以帮助你更具体地描述自己的状态，但最终判断需要专业人员结合你的完整情况来做。"
@@ -381,6 +413,23 @@
       recall: "过去两周",
       audience: "成人自评",
       kind: "症状筛查",
+      prompt: "在过去两个星期，你有多经常受到以下问题的困扰？",
+      options: [
+        { value: 0, label: "完全没有" },
+        { value: 1, label: "几天" },
+        { value: 2, label: "超过一半或以上的天数" },
+        { value: 3, label: "近乎每天" }
+      ],
+      questions: [
+        "感到紧张、不安或烦躁",
+        "无法停止或控制忧虑",
+        "过分忧虑不同的事情",
+        "难以放松",
+        "心绪不宁以至坐立不安",
+        "容易心烦或易怒",
+        "感到害怕，就像要发生可怕的事情"
+      ],
+      chineseSource: gadChineseSource,
       intro: [
         "GAD-7 是 Generalized Anxiety Disorder-7 的缩写，中文常译为“广泛性焦虑障碍量表-7项”或“广泛性焦虑量表”。它询问过去两周内，你有多少天受到紧张、担忧、难以放松、烦躁等问题的困扰。",
         "GAD-7 可以帮助梳理焦虑症状的轻重，但不能代替专业评估，也不能区分不同类型的焦虑困扰。"
@@ -434,6 +483,22 @@
       recall: "过去两周",
       audience: "成人自评",
       kind: "超短筛查",
+      prompt: "在过去两个星期，有多少时候您受到以下任何问题所困扰？",
+      options: [
+        { value: 0, label: "完全没有" },
+        { value: 1, label: "几天" },
+        { value: 2, label: "一半以上的天数" },
+        { value: 3, label: "几乎每天" }
+      ],
+      questions: [
+        "做事时提不起劲或没有乐趣",
+        "感到心情低落、沮丧或绝望"
+      ],
+      chineseSource: {
+        label: "PHQ-9 官方繁体中文版（台湾）",
+        url: phqChineseSource.url,
+        note: "由 PHQ-9 官方繁体中文版的前两个条目组成，仅转换为简体字并规范化个别标点。"
+      },
       intro: [
         "PHQ-2 由 PHQ-9 的前两个条目组成，询问过去两周里情绪低落和失去兴趣的频率。它简短、容易完成，但只覆盖两条核心症状。",
         "正因为它很短，PHQ-2 适合作为初步筛查的起点，而不是用来判断问题有多严重。"
@@ -483,6 +548,22 @@
       recall: "过去两周",
       audience: "成人自评",
       kind: "超短筛查",
+      prompt: "在过去两个星期，你有多经常受到以下问题的困扰？",
+      options: [
+        { value: 0, label: "完全没有" },
+        { value: 1, label: "几天" },
+        { value: 2, label: "超过一半或以上的天数" },
+        { value: 3, label: "近乎每天" }
+      ],
+      questions: [
+        "感到紧张、不安或烦躁",
+        "无法停止或控制忧虑"
+      ],
+      chineseSource: {
+        label: "GAD-7 官方繁体中文版（香港）",
+        url: gadChineseSource.url,
+        note: "由 GAD-7 官方繁体中文版的前两个条目组成，仅转换为简体字并规范化个别标点、用字。"
+      },
       intro: [
         "GAD-2 由 GAD-7 的前两个条目组成，询问过去两周里紧张、担忧的频率。它适合用于快速初筛，但不能用来判断焦虑的严重程度。",
         "如果 GAD-2 的结果提示需要关注，专业人员可能会进一步使用 GAD-7，或通过面谈了解更多情况。"
